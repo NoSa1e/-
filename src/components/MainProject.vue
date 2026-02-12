@@ -3,7 +3,7 @@ import { onMounted, ref } from "vue";
 import mermaid from "mermaid";
 import {
   Database,
-  Zap,
+  ShieldCheck,
   BookOpen,
   AlertTriangle,
   CheckCircle2,
@@ -14,8 +14,6 @@ onMounted(() => {
   mermaid.initialize({ startOnLoad: true, theme: "dark" });
   mermaid.init(undefined, document.querySelectorAll(".mermaid"));
 });
-
-const isDiagramVisible = ref(true);
 </script>
 
 <template>
@@ -24,9 +22,7 @@ const isDiagramVisible = ref(true);
       <div class="mb-16" data-aos="fade-up">
         <div class="flex items-center gap-4 mb-4">
           <span class="w-16 h-1 bg-emerald-500 rounded-full"></span>
-          <span class="text-emerald-400 font-semibold tracking-wide uppercase"
-            >Main Project</span
-          >
+          <span class="text-emerald-400 font-semibold tracking-wide uppercase">Main Project</span>
         </div>
         <h2 class="text-3xl md:text-5xl font-bold mb-4">FreeBridge</h2>
         <p class="text-xl text-gray-400">
@@ -35,7 +31,6 @@ const isDiagramVisible = ref(true);
       </div>
 
       <div class="grid lg:grid-cols-2 gap-12">
-        <!-- Left: Architecture & Logic -->
         <div class="space-y-8" data-aos="fade-right">
           <div class="bg-gray-800/50 p-6 rounded-2xl border border-gray-700">
             <div class="flex items-center justify-between mb-6">
@@ -44,64 +39,59 @@ const isDiagramVisible = ref(true);
                 Hybrid Architecture
               </h3>
               <div class="flex gap-2">
-                <span
-                  class="px-3 py-1 rounded-full bg-blue-500/20 text-blue-400 text-sm font-medium border border-blue-500/30"
-                  >MariaDB</span
-                >
-                <span
-                  class="px-3 py-1 rounded-full bg-purple-500/20 text-purple-400 text-sm font-medium border border-purple-500/30"
-                  >ChromaDB</span
-                >
+                <span class="px-3 py-1 rounded-full bg-blue-500/20 text-blue-400 text-sm font-medium border border-blue-500/30">MariaDB</span>
+                <span class="px-3 py-1 rounded-full bg-purple-500/20 text-purple-400 text-sm font-medium border border-purple-500/30">ChromaDB</span>
               </div>
             </div>
 
             <div class="mermaid bg-gray-900 p-4 rounded-lg overflow-x-auto">
-              sequenceDiagram participant U as User participant S as SpringBoot
-              participant R as Redis participant V as VectorDB participant D as
-              MariaDB U->>S: Request Recommendation S->>R: Check Cache alt Cache
-              Hit R-->>S: Return Cached Data else Cache Miss S->>V: Similarity
-              Search V-->>S: Return IDs S->>D: Fetch Meta Data D-->>S: Return
-              Details S->>R: Save to Cache end S-->>U: Return Result
+              sequenceDiagram
+                participant U as User
+                participant S as SpringBoot
+                participant R as Redis
+                participant V as VectorDB
+                participant D as MariaDB
+                
+                U->>S: Request Recommendation
+                S->>R: Check Cache
+                alt Cache Hit
+                    R-->>S: Return Cached Data
+                else Cache Miss
+                    S->>V: Similarity Search
+                    V-->>S: Return Vector IDs
+                    S->>D: Fetch Meta Data & Filtering
+                    D-->>S: Return Refined Details
+                    S->>R: Save to Cache
+                end
+                S-->>U: Return Final Result
             </div>
             <p class="text-sm text-gray-500 mt-4 text-center">
-              MariaDB(Structured) + ChromaDB(Vector) Interaction Flow
+              Structured Data(MariaDB) + Vector Data(ChromaDB) Hybrid Logic
             </p>
           </div>
 
-          <!-- Performance Metric -->
           <div class="bg-gray-800/50 p-6 rounded-2xl border border-gray-700">
             <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
-              <Zap class="text-yellow-400" />
-              Performance Improvement
+              <ShieldCheck class="text-emerald-400" />
+              System Reliability
             </h3>
-            <div class="flex items-center gap-4">
-              <div
-                class="flex-1 bg-gray-700 rounded-full h-8 relative overflow-hidden"
-              >
-                <div
-                  class="absolute inset-y-0 left-0 bg-red-500/50 w-full flex items-center justify-center text-xs text-white"
-                >
-                  Before: 500ms
-                </div>
+            <div class="space-y-3">
+              <div class="flex items-start gap-3">
+                <div class="mt-1 w-1.5 h-1.5 rounded-full bg-emerald-500"></div>
+                <p class="text-sm text-gray-300"><strong>Redis Caching:</strong> 반복적인 추천 요청에 대한 DB 부하 분산 및 응답 일관성 유지</p>
               </div>
-              <div class="text-2xl font-bold text-gray-500">→</div>
-              <div
-                class="flex-1 bg-gray-700 rounded-full h-8 relative overflow-hidden"
-              >
-                <div
-                  class="absolute inset-y-0 left-0 bg-emerald-500 w-[10%] flex items-center justify-center text-xs text-white overflow-visible px-2 whitespace-nowrap"
-                >
-                  After: 50ms
-                </div>
+              <div class="flex items-start gap-3">
+                <div class="mt-1 w-1.5 h-1.5 rounded-full bg-emerald-500"></div>
+                <p class="text-sm text-gray-300"><strong>Data Refinement:</strong> 정량 데이터 산정 시 이상치(Outlier) 제외 로직으로 추천 신뢰도 확보</p>
+              </div>
+              <div class="flex items-start gap-3">
+                <div class="mt-1 w-1.5 h-1.5 rounded-full bg-emerald-500"></div>
+                <p class="text-sm text-gray-300"><strong>Async Processing:</strong> FastAPI 연동 시 비동기 처리를 통한 다중 사용자 요청 안정화</p>
               </div>
             </div>
-            <p class="mt-2 text-sm text-emerald-400 font-medium">
-              90% Latency Reduction with Redis Caching
-            </p>
           </div>
         </div>
 
-        <!-- Right: Problem Solving -->
         <div class="space-y-6" data-aos="fade-left">
           <h3 class="text-2xl font-bold flex items-center gap-2 mb-4">
             <BookOpen class="text-orange-400" />
@@ -111,11 +101,10 @@ const isDiagramVisible = ref(true);
           <div class="space-y-4">
             <div class="bg-gray-800 p-5 rounded-xl border-l-4 border-red-500">
               <h4 class="font-bold text-red-400 mb-2 flex items-center gap-2">
-                <AlertTriangle class="w-4 h-4" /> Issue: Recommendation Failure
+                <AlertTriangle class="w-4 h-4" /> Issue: Recommendation Conflicts
               </h4>
               <p class="text-gray-400 text-sm">
-                사용자 데이터가 부족한 초기 단계(Cold Start)에서 추천 로직이 빈
-                배열을 반환하여 UI가 깨지는 현상 발생.
+                RAG 기반 검색 결과가 도메인 필수 조건(기술스택, 경력 등)과 충돌하여 부적합한 데이터가 추천되는 현상 발생.
               </p>
             </div>
 
@@ -123,21 +112,15 @@ const isDiagramVisible = ref(true);
               <ArrowDown class="w-6 h-6 animate-bounce" />
             </div>
 
-            <div
-              class="bg-gray-800 p-5 rounded-xl border-l-4 border-emerald-500"
-            >
-              <h4
-                class="font-bold text-emerald-400 mb-2 flex items-center gap-2"
-              >
-                <CheckCircle2 class="w-4 h-4" /> Solution: Fallback Logic
+            <div class="bg-gray-800 p-5 rounded-xl border-l-4 border-emerald-500">
+              <h4 class="font-bold text-emerald-400 mb-2 flex items-center gap-2">
+                <CheckCircle2 class="w-4 h-4" /> Solution: Fallback & Weight Logic
               </h4>
               <p class="text-gray-400 text-sm">
-                추천 결과가 없을 경우,
-                <strong>'Member Since', 'High Rating'</strong> 등 규칙
-                기반(Rule-based) 추천 리스트를 반환하도록 Fallback 로직 설계.
+                임베딩 유사도 결과에 도메인 가중치를 결합하는 <strong>Hybrid Scoring</strong> 로직 도입. 
                 <br /><br />
-                또한, 라이브러리 간 버전 호환성 문제(Spring Boot 3.x vs
-                Swagger)를 공식 문서 대조를 통해 해결.
+                검색 결과 부재 시 <strong>'High Rating', 'Verified Career'</strong> 기반의 <strong>Fallback 추천 흐름</strong>을 설계하여 무중단 서비스 구조를 구현.
+                또한, 라이브러리 버전 정합성 문제를 공식 문서 대조를 통해 해결.
               </p>
             </div>
           </div>

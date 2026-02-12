@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@tailwindcss/postcss": "^4.1.18",
     "aos": "^2.3.4",
     "lucide-vue-next": "^0.563.0",
     "mermaid": "^11.12.2",
